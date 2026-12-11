@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>کلاس هوشمند | DigiKlass</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">DK</div>
+          <div>
+            <strong>DigiKlass</strong>
+            <span>کلاس هوشمند</span>
+          </div>
+        </div>
+        <nav>
+          <button class="nav-item active" data-view="overview">
+            <span class="nav-icon">⌂</span><span>داشبورد</span>
+          </button>
+          <button class="nav-item" data-view="exam">
+            <span class="nav-icon">▣</span><span>برگزاری امتحان</span>
+          </button>
+          <button class="nav-item" data-view="students">
+            <span class="nav-icon">♟</span><span>دانش‌آموزان</span>
+          </button>
+          <button class="nav-item" data-view="chat">
+            <span class="nav-icon">◌</span><span>گفت‌وگو</span>
+            <b class="badge" id="chatBadge">0</b>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="teacher-mini">
+            <div class="avatar teacher-avatar">م</div>
+            <div><strong id="sideName">استاد محمدی</strong><span>معلم</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">کلاس ریاضی ۱۰۱</p>
+            <h1 id="pageTitle">داشبورد مراقبت زنده</h1>
+          </div>
+          <div class="top-actions">
+            <div class="connection"><i></i><span>متصل</span></div>
+            <button class="icon-btn" id="themeToggle" title="تغییر تم">☾</button>
+            <button class="role-switch" id="roleSwitch">ورود دانش‌آموز</button>
+          </div>
+        </header>
+
+        <section class="view active" id="overviewView">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon purple">♟</div>
+              <div><span>دانش‌آموزان آنلاین</span><strong id="onlineCount">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon green">✓</div>
+              <div><span>حضور ثبت‌شده</span><strong id="presentCount">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon orange">⚠</div>
+              <div><span>هشدارهای امروز</span><strong id="warningCount">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon blue">◷</div>
+              <div><span>زمان امتحان</span><strong id="timerTop">--:--</strong></div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel camera-panel">
+              <div class="panel-head">
+                <div><span class="live-dot"></span><strong>تماس ویدیویی زنده</strong></div>
+                <span id="cameraCount" class="soft-label">۰ دوربین</span>
+              </div>
+              <div class="video-grid" id="videoGrid">
+                <div class="empty-camera">
+                  <div class="camera-placeholder">◉</div>
+                  <strong>منتظر ورود دانش‌آموزان</strong>
+                  <span>تصاویر دوربین اینجا به‌صورت زنده نمایش داده می‌شود</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel timer-panel">
+              <div class="panel-head"><strong>وضعیت امتحان</strong></div>
+              <div class="exam-ring">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52"></circle>
+                  <circle id="timerProgress" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div><strong id="timerMain">45:00</strong><span id="examStatus">آماده شروع</span></div>
+              </div>
+              <div class="exam-controls">
+                <label>مدت امتحان
+                  <select id="examDuration">
+                    <option value="30">۳۰ دقیقه</option>
+                    <option value="45" selected>۴۵ دقیقه</option>
+                    <option value="60">۶۰ دقیقه</option>
+                    <option value="90">۹۰ دقیقه</option>
+                  </select>
+                </label>
+                <button class="primary-btn" id="startExam">شروع امتحان</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid lower">
+            <article class="panel">
+              <div class="panel-head"><strong>وضعیت دانش‌آموزان</strong><button class="text-btn" data-view-link="students">مشاهده همه</button></div>
+              <div class="student-list" id="studentList"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><strong>گزارش هوشمند</strong><span class="ai-chip">AI</span></div>
+              <div class="ai-feed" id="aiFeed">
+                <div class="ai-item"><span>◎</span><p><strong>سامانه آماده است</strong><small>رصد دوربین، کلیدها و تغییر تب فعال خواهد بود</small></p></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="examView">
+          <article class="panel full-panel">
+            <div class="panel-head"><strong>نماینده امتحان</strong></div>
+            <div class="exam-question-layout">
+              <aside>
+                <label>پاسخ‌نامه هوشمند</label>
+                <p>برای نمونه، پاسخ‌ها از حافظه محلی ذخیره می‌شوند و با هوش مصنوعی تحلیل می‌شوند.</p>
+              </aside>
+              <main>
+                <span class="question-count">سؤال ۱ از ۱۰</span>
+                <h2>معادله x² - 5x + 6 = 0 را حل کنید.</h2>
+                <textarea id="answerBox" placeholder="پاسخ خود را بنویسید..."></textarea>
+                <button class="primary-btn" id="aiCheck">تحلیل هوشمند پاسخ</button>
+                <div id="aiAnswer" class="ai-answer"></div>
+              </main>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="studentsView">
+          <article class="panel full-panel">
+            <div class="panel-head">
+              <strong>فهرست حضور و وضعیت لحظه‌ای</strong>
+              <button class="text-btn" id="refreshAttendance">به‌روزرسانی</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>دانش‌آموز</th><th>وضعیت</th><th>دوربین</th><th>هشدارها</th><th>آخرین ارتباط</th></tr></thead>
+                <tbody id="studentTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="chatView">
+          <article class="panel chat-panel">
+            <div class="chat-messages" id="chatMessages">
+              <div class="system-message">گفت‌وگوی امن کلاس آغاز شد</div>
+            </div>
+            <form class="chat-form" id="chatForm">
+              <input id="chatInput" placeholder="پیام خود را بنویسید..." autocomplete="off" />
+              <button type="submit">ارسال</button>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div class="login-modal" id="loginModal">
+      <div class="login-card">
+        <div class="brand centered"><div class="brand-mark">DK</div><strong>DigiKlass</strong></div>
+        <h2 id="loginTitle">ورود به کلاس ریاضی ۱۰۱</h2>
+        <p>نام خود را وارد کنید</p>
+        <input id="studentName" value="استاد محمدی" />
+        <input id="teacherPassword" type="password" placeholder="رمز معلم" autocomplete="current-password" />
+        <button class="primary-btn" id="joinClass">ورود به کلاس</button>
+      </div>
+    </div>
+
+    <video id="localVideo" autoplay muted playsinline></video>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
