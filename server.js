@@ -390,13 +390,34 @@ setInterval(() => {
 
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || "0.0.0.0";
-server.listen(port, host, () => {
-  console.log(`DigiKlass listening on http://127.0.0.1:${port}`);
-  for (const interfaces of Object.values(os.networkInterfaces())) {
-    for (const network of interfaces || []) {
-      if (network.family === "IPv4" && !network.internal) {
-        console.log(`Other devices on your Wi-Fi: http://${network.address}:${port}`);
+function listenOnAvailablePort(candidatePort, attempts = 0) {
+  const onError = (error) => {
+    server.removeListener("listening", onListening);
+    if (error.code === "EADDRINUSE" && attempts < 50) {
+      const nextPort = candidatePort >= 65535 ? 0 : candidatePort + 1;
+      console.warn(`Port ${candidatePort} is busy; trying ${nextPort || "an available port"}.`);
+      listenOnAvailablePort(nextPort, attempts + 1);
+      return;
+    }
+    console.error("Unable to start DigiKlass:", error);
+    process.exitCode = 1;
+  };
+  const onListening = () => {
+    server.removeListener("error", onError);
+    const activePort = server.address().port;
+    console.log(`DigiKlass listening on http://127.0.0.1:${activePort}`);
+    for (const interfaces of Object.values(os.networkInterfaces())) {
+      for (const network of interfaces || []) {
+        if (network.family === "IPv4" && !network.internal) {
+          console.log(`Other devices on your Wi-Fi: http://${network.address}:${activePort}`);
+        }
       }
     }
-  }
-});
+  };
+
+  server.once("error", onError);
+  server.once("listening", onListening);
+  server.listen(candidatePort, host);
+}
+
+listenOnAvailablePort(port);
