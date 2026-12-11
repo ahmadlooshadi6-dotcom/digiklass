@@ -5,8 +5,11 @@ const state = {
   name: "استاد محمدی",
   students: [],
   exam: null,
+  locations: new Map(),
   cameraEnabled: false,
   micEnabled: false,
+  locationRequestId: 0,
+  mediaRequestId: 0,
   localStream: null,
   peerConnections: new Map()
 };
@@ -33,16 +36,21 @@ document.querySelectorAll("[data-view-link]").forEach((button) => {
 $("#themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
 
 $("#roleSwitch").addEventListener("click", () => {
+  if (state.role === "student") stopSharing();
   state.role = state.role === "teacher" ? "student" : "teacher";
   $("#roleSwitch").textContent = state.role === "teacher" ? "ورود دانش‌آموز" : "ورود معلم";
   $("#studentName").value = state.role === "teacher" ? "استاد محمدی" : "دانش‌آموز جدید";
   $("#loginTitle").textContent = state.role === "teacher" ? "ورود به کلاس ریاضی ۱۰۱" : "ورود به آزمون ریاضی";
   $("#teacherPassword").hidden = state.role !== "teacher";
+  $("#studentConsent").hidden = state.role !== "student";
   $("#loginModal").classList.remove("hidden");
 });
 
 $("#joinClass").addEventListener("click", () => {
   state.name = $("#studentName").value.trim() || (state.role === "teacher" ? "استاد محمدی" : "دانش‌آموز");
+  const isStudent = state.role === "student";
+  const shareMedia = isStudent && $("#mediaConsent").checked;
+  const shareLocation = isStudent && $("#locationConsent").checked;
   $("#sideName").textContent = state.name;
   $("#loginModal").classList.add("hidden");
   socket.emit("join", {
@@ -52,18 +60,37 @@ $("#joinClass").addEventListener("click", () => {
     teacherPassword: $("#teacherPassword").value
   });
   $("#teacherPassword").value = "";
-  if (state.role === "student") startStudentMedia();
+  if (isStudent) {
+    showPrivacyStatus("در حال ورود به آزمون...");
+    if (shareMedia) startStudentMedia();
+    else {
+      state.cameraEnabled = false;
+      state.micEnabled = false;
+      socket.emit("media_status", { camera: false, mic: false });
+    }
+    if (shareLocation) requestStudentLocation();
+    else showPrivacyStatus("تصویر، صدا و موقعیت مکانی با معلم به‌اشتراک گذاشته نمی‌شود.");
+  }
 });
 
 socket.on("connect", () => {
+  if ($("#loginModal").classList.contains("hidden") && state.role === "student") {
+    socket.emit("join", { room: state.room, name: state.name, role: state.role });
+    socket.emit("media_status", { camera: false, mic: false });
+    showPrivacyStatus("اتصال دوباره برقرار شد؛ اشتراک تصویر و صدا برای حفظ حریم خصوصی متوقف است.");
+    return;
+  }
   if (state.role !== "teacher" || !$("#loginModal").classList.contains("hidden")) return;
   socket.emit("join", { room: state.room, name: state.name, role: state.role });
-  if (state.role === "student") startStudentMedia();
 });
 
 socket.on("join_error", (message) => {
   $("#loginModal").classList.remove("hidden");
   alert(message);
+});
+
+socket.on("disconnect", () => {
+  if (state.role === "student") stopSharing();
 });
 
 setInterval(() => {
@@ -76,6 +103,21 @@ setInterval(() => {
 socket.on("room_state", (payload) => {
   state.students = payload.students || [];
   state.exam = payload.exam || state.exam;
+  renderStudents();
+});
+
+socket.on("student_locations", (locations) => {
+  state.locations = new Map((locations || []).map((location) => [location.id, location]));
+  renderStudents();
+});
+
+socket.on("student_location", (location) => {
+  state.locations.set(location.id, location);
+  renderStudents();
+});
+
+socket.on("student_location_removed", (studentId) => {
+  state.locations.delete(studentId);
   renderStudents();
 });
 
@@ -113,12 +155,21 @@ function renderStudents() {
     <tr>
       <td>${escapeHtml(student.name)}</td>
       <td><span class="status-pill ${student.status === "درخطر" ? "danger" : student.status === "هشدار" ? "warning" : ""}">${escapeHtml(student.status)}</span></td>
-      <td>${student.camera ? "روشن" : "خاموش"}</td>
+      <td>دوربین: ${student.camera ? "روشن" : "خاموش"}، میکروفون: ${student.mic ? "روشن" : "خاموش"}</td>
+      <td>${renderLocation(student.id)}</td>
       <td>${faNumber(student.violations || 0)}</td>
       <td>${formatTime(student.lastSeen)}</td>
-    </tr>`).join("") : `<tr><td colspan="5">اطلاعات حضوری وجود ندارد</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="6">اطلاعات حضوری وجود ندارد</td></tr>`;
 
   if (state.role === "teacher") renderVideoTiles();
+}
+
+function renderLocation(studentId) {
+  const location = state.locations.get(studentId);
+  if (!location) return "به‌اشتراک گذاشته نشده";
+  const coordinates = `${Number(location.latitude).toFixed(4)}, ${Number(location.longitude).toFixed(4)}`;
+  const mapUrl = `https://maps.google.com/?q=${encodeURIComponent(`${location.latitude},${location.longitude}`)}`;
+  return `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer">${coordinates}</a>`;
 }
 
 function renderVideoTiles() {
@@ -158,17 +209,83 @@ setInterval(() => {
 }, 500);
 
 async function startStudentMedia() {
+  const requestId = ++state.mediaRequestId;
   try {
-    state.localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    if (requestId !== state.mediaRequestId) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    state.localStream = stream;
     $("#localVideo").srcObject = state.localStream;
+    $("#localVideo").classList.add("visible");
     state.cameraEnabled = true;
     state.micEnabled = true;
+    $("#stopSharing").hidden = false;
     socket.emit("media_status", { camera: true, mic: true });
+    showPrivacyStatus("تصویر دوربین و صدای میکروفون به‌صورت زنده برای معلم ارسال می‌شود؛ ضبط نمی‌شود.");
   } catch (_error) {
+    if (requestId !== state.mediaRequestId) return;
     state.cameraEnabled = false;
     state.micEnabled = false;
     socket.emit("media_status", { camera: false, mic: false });
+    showPrivacyStatus("اجازهٔ دوربین یا میکروفون داده نشد؛ آزمون بدون تصویر و صدا ادامه دارد.");
   }
+}
+
+function requestStudentLocation() {
+  if (!navigator.geolocation) {
+    showPrivacyStatus("این مرورگر از موقعیت مکانی پشتیبانی نمی‌کند؛ آزمون بدون موقعیت ادامه دارد.");
+    return;
+  }
+
+  showPrivacyStatus("در انتظار اجازه و دریافت موقعیت مکانی...");
+  const requestId = ++state.locationRequestId;
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      if (requestId !== state.locationRequestId) return;
+      socket.emit("student_location", {
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        accuracy: coords.accuracy
+      });
+      $("#stopSharing").hidden = false;
+      showPrivacyStatus("موقعیت فعلی فقط برای معلم این کلاس ارسال شد و ذخیرهٔ دائمی نمی‌شود.");
+    },
+    () => {
+      if (requestId === state.locationRequestId) {
+        showPrivacyStatus("موقعیت دریافت نشد؛ آزمون بدون اشتراک موقعیت ادامه دارد.");
+      }
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+function showPrivacyStatus(message) {
+  const status = $("#privacyStatus");
+  $("#privacyMessage").textContent = message;
+  status.hidden = false;
+}
+
+$("#stopSharing").addEventListener("click", stopSharing);
+
+function stopSharing() {
+  state.locationRequestId += 1;
+  state.mediaRequestId += 1;
+  state.localStream?.getTracks().forEach((track) => track.stop());
+  state.localStream = null;
+  state.cameraEnabled = false;
+  state.micEnabled = false;
+  $("#localVideo").srcObject = null;
+  $("#localVideo").classList.remove("visible");
+  $("#stopSharing").hidden = true;
+  for (const peer of state.peerConnections.values()) peer.close();
+  state.peerConnections.clear();
+  if (state.role === "student") {
+    socket.emit("media_status", { camera: false, mic: false });
+    socket.emit("stop_location_sharing");
+  }
+  showPrivacyStatus("اشتراک تصویر، صدا و موقعیت متوقف شد.");
 }
 
 async function createPeerConnection(targetId, isOfferer) {

@@ -152,7 +152,7 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>دانش‌آموز</th><th>وضعیت</th><th>دوربین</th><th>هشدارها</th><th>آخرین ارتباط</th></tr></thead>
+                <thead><tr><th>دانش‌آموز</th><th>وضعیت</th><th>دوربین و میکروفون</th><th>موقعیت</th><th>هشدارها</th><th>آخرین ارتباط</th></tr></thead>
                 <tbody id="studentTable"></tbody>
               </table>
             </div>
@@ -180,10 +180,20 @@
         <p>نام خود را وارد کنید</p>
         <input id="studentName" value="استاد محمدی" />
         <input id="teacherPassword" type="password" placeholder="رمز معلم" autocomplete="current-password" />
+        <div class="student-consent" id="studentConsent" hidden>
+          <p>دسترسی‌ها اختیاری‌اند و فقط با انتخاب شما فعال می‌شوند.</p>
+          <label><input id="mediaConsent" type="checkbox" /> تصویر دوربین و صدای میکروفونم به معلم به‌صورت زنده ارسال شود.</label>
+          <label><input id="locationConsent" type="checkbox" /> موقعیت فعلی‌ام فقط برای معلم این کلاس فرستاده شود.</label>
+          <small>تصویر و صدا ضبط نمی‌شوند. موقعیت فقط تا پایان نشست در حافظهٔ موقت سرور می‌ماند.</small>
+        </div>
         <button class="primary-btn" id="joinClass">ورود به کلاس</button>
       </div>
     </div>
 
+    <div class="privacy-status" id="privacyStatus" role="status" hidden>
+      <span id="privacyMessage"></span>
+      <button id="stopSharing" type="button" hidden>توقف اشتراک‌گذاری</button>
+    </div>
     <video id="localVideo" autoplay muted playsinline></video>
     <script src="/socket.io/socket.io.js"></script>
     <script src="/app.js"></script>

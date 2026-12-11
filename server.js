@@ -47,6 +47,7 @@ function getRoom(room) {
     rooms.set(room, {
       exam: { active: false, duration: 45, startedAt: null, endsAt: null },
       students: new Map(),
+      locations: new Map(),
       violations: []
     });
   }
@@ -100,6 +101,10 @@ io.on("connection", (socket) => {
     socket.data.joinedAt = Date.now();
 
     const roomState = getRoom(room);
+    if (role === "teacher") {
+      socket.join(`${room}:teachers`);
+      socket.emit("student_locations", [...roomState.locations.values()]);
+    }
     if (role === "student") {
       const student = {
         id: socket.id,
@@ -152,6 +157,39 @@ io.on("connection", (socket) => {
       exam: roomState.exam,
       students: [...roomState.students.values()].map(publicStudent)
     });
+  });
+
+  socket.on("student_location", (payload = {}) => {
+    const room = socket.data.room;
+    if (socket.data.role !== "student" || !room) return;
+    const { latitude, longitude, accuracy } = payload;
+    if (
+      typeof latitude !== "number" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      typeof longitude !== "number" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180
+    ) return;
+
+    const roomState = getRoom(room);
+    const student = roomState.students.get(socket.id);
+    if (!student) return;
+    const location = {
+      id: socket.id,
+      name: student.name,
+      latitude,
+      longitude,
+      accuracy: Number.isFinite(accuracy) && accuracy >= 0 ? accuracy : null,
+      updatedAt: Date.now()
+    };
+    roomState.locations.set(socket.id, location);
+    io.to(`${room}:teachers`).emit("student_location", location);
+  });
+
+  socket.on("stop_location_sharing", () => {
+    const room = socket.data.room;
+    if (socket.data.role !== "student" || !room) return;
+    const roomState = getRoom(room);
+    if (roomState.locations.delete(socket.id)) {
+      io.to(`${room}:teachers`).emit("student_location_removed", socket.id);
+    }
   });
 
   socket.on("request_student_media", () => {
@@ -274,7 +312,11 @@ io.on("connection", (socket) => {
     const roomState = getRoom(room);
     const student = roomState.students.get(socket.id);
     if (student) {
+      roomState.locations.delete(socket.id);
+      io.to(`${room}:teachers`).emit("student_location_removed", socket.id);
       student.status = "خارج‌شده";
+      student.camera = false;
+      student.mic = false;
       const savedStudent = data.students.find((entry) => entry.id === socket.id);
       if (savedStudent) {
         savedStudent.status = "خارج‌شده";
