@@ -413,11 +413,39 @@ function listenOnAvailablePort(candidatePort, attempts = 0) {
         }
       }
     }
+    if (process.env.PUBLIC_TUNNEL === "1") {
+      startPublicTunnel(activePort);
+    }
   };
 
   server.once("error", onError);
   server.once("listening", onListening);
   server.listen(candidatePort, host);
+}
+
+async function startPublicTunnel(activePort) {
+  const pendingNotice = setTimeout(() => {
+    console.error("HTTPS link is taking longer than expected; check your internet connection.");
+  }, 20000);
+  try {
+    const localtunnel = require("localtunnel");
+    const tunnel = await localtunnel({ port: activePort, local_host: "127.0.0.1" });
+    clearTimeout(pendingNotice);
+    console.log(`Public HTTPS site: ${tunnel.url}`);
+    console.log(`Student panel: ${tunnel.url}/student`);
+    console.log(`Teacher panel: ${tunnel.url}/teacher`);
+    console.log(`Grade 9 chapter 1 exam: ${tunnel.url}/exam/grade9/chapter1`);
+    tunnel.on("error", (error) => {
+      console.error("Public HTTPS tunnel error:", error.message);
+    });
+    tunnel.on("close", () => {
+      console.warn("Public HTTPS tunnel closed. Restart Termux to create a new link.");
+    });
+  } catch (error) {
+    clearTimeout(pendingNotice);
+    console.error("Could not create the public HTTPS link:", error.message);
+    console.error("Check the internet connection and restart Termux.");
+  }
 }
 
 listenOnAvailablePort(port);

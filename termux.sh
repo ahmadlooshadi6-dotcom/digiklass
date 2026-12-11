@@ -15,4 +15,4 @@ if [ -z "$TEACHER_PASSWORD" ]; then
   exit 1
 fi
 export TEACHER_PASSWORD
-HOST=0.0.0.0 npm start
+PUBLIC_TUNNEL=1 HOST=0.0.0.0 npm start
