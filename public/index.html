@@ -14,20 +14,23 @@
           <div class="brand-mark">DK</div>
           <div>
             <strong>DigiKlass</strong>
-            <span>کلاس هوشمند</span>
+            <span>سامانه آزمون آنلاین</span>
           </div>
         </div>
         <nav>
           <button class="nav-item active" data-view="overview">
             <span class="nav-icon">⌂</span><span>داشبورد</span>
           </button>
-          <button class="nav-item" data-view="exam">
+          <button class="nav-item teacher-only" data-view="exam">
             <span class="nav-icon">▣</span><span>برگزاری امتحان</span>
           </button>
-          <button class="nav-item" data-view="students">
+          <button class="nav-item teacher-only" data-view="students">
             <span class="nav-icon">♟</span><span>دانش‌آموزان</span>
           </button>
-          <button class="nav-item" data-view="chat">
+          <button class="nav-item teacher-only" data-view="results">
+            <span class="nav-icon">✓</span><span>نتایج آزمون</span>
+          </button>
+          <button class="nav-item teacher-only" data-view="chat">
             <span class="nav-icon">◌</span><span>گفت‌وگو</span>
             <b class="badge" id="chatBadge">0</b>
           </button>
@@ -44,17 +47,17 @@
         <header class="topbar">
           <div>
             <p class="eyebrow">کلاس ریاضی ۱۰۱</p>
-            <h1 id="pageTitle">داشبورد مراقبت زنده</h1>
+            <h1 id="pageTitle">پنل کلاس</h1>
           </div>
           <div class="top-actions">
             <div class="connection"><i></i><span>متصل</span></div>
             <button class="icon-btn" id="themeToggle" title="تغییر تم">☾</button>
-            <button class="role-switch" id="roleSwitch">ورود دانش‌آموز</button>
+            <a class="role-switch" id="roleSwitch" href="/">صفحه اصلی</a>
           </div>
         </header>
 
         <section class="view active" id="overviewView">
-          <div class="stats-grid">
+          <div class="stats-grid teacher-only">
             <article class="stat-card">
               <div class="stat-icon purple">♟</div>
               <div><span>دانش‌آموزان آنلاین</span><strong id="onlineCount">0</strong></div>
@@ -73,7 +76,7 @@
             </article>
           </div>
 
-          <div class="dashboard-grid">
+          <div class="dashboard-grid teacher-only">
             <article class="panel camera-panel">
               <div class="panel-head">
                 <div><span class="live-dot"></span><strong>تماس ویدیویی زنده</strong></div>
@@ -111,7 +114,7 @@
             </article>
           </div>
 
-          <div class="dashboard-grid lower">
+          <div class="dashboard-grid lower teacher-only">
             <article class="panel">
               <div class="panel-head"><strong>وضعیت دانش‌آموزان</strong><button class="text-btn" data-view-link="students">مشاهده همه</button></div>
               <div class="student-list" id="studentList"></div>
@@ -123,6 +126,13 @@
               </div>
             </article>
           </div>
+          <article class="panel student-only student-welcome">
+            <div class="panel-head"><strong>پنل دانش‌آموز</strong><span class="soft-label">آزمون فعال</span></div>
+            <div class="student-exam-link">
+              <div><h2>ریاضی پایه نهم · فصل اول: مجموعه‌ها</h2><p>۱۰ پرسش چهارگزینه‌ای با زمان پیشنهادی ۲۰ دقیقه؛ نتیجه پس از پایان برای پنل معلم فرستاده می‌شود.</p></div>
+              <a class="primary-btn" href="/exam/grade9/chapter1">ورود به آزمون</a>
+            </div>
+          </article>
         </section>
 
         <section class="view" id="examView">
@@ -144,7 +154,7 @@
           </article>
         </section>
 
-        <section class="view" id="studentsView">
+        <section class="view teacher-only" id="studentsView">
           <article class="panel full-panel">
             <div class="panel-head">
               <strong>فهرست حضور و وضعیت لحظه‌ای</strong>
@@ -159,7 +169,19 @@
           </article>
         </section>
 
-        <section class="view" id="chatView">
+        <section class="view teacher-only" id="resultsView">
+          <article class="panel full-panel">
+            <div class="panel-head"><strong>نتایج آزمون ریاضی نهم · فصل اول: مجموعه‌ها</strong><span id="resultsCount" class="soft-label">۰ نتیجه</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>دانش‌آموز</th><th>نمره</th><th>تاریخ ثبت</th></tr></thead>
+                <tbody id="resultsTable"><tr><td colspan="3">در انتظار ثبت نتیجه آزمون</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view teacher-only" id="chatView">
           <article class="panel chat-panel">
             <div class="chat-messages" id="chatMessages">
               <div class="system-message">گفت‌وگوی امن کلاس آغاز شد</div>

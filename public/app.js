@@ -1,6 +1,7 @@
 const socket = io();
+const initialRole = window.location.pathname === "/student" ? "student" : "teacher";
 const state = {
-  role: "teacher",
+  role: initialRole,
   room: "riyazi-101",
   name: "استاد محمدی",
   students: [],
@@ -23,8 +24,24 @@ function switchView(name) {
   $(`#${name}View`)?.classList.add("active");
   document.querySelector(`[data-view="${name}"]`)?.classList.add("active");
   const titles = { overview: "داشبورد مراقبت زنده", exam: "آزمون آنلاین", students: "فهرست دانش‌آموزان", chat: "گفت‌وگو و دستیار هوشمند" };
+  titles.results = "نتایج آزمون";
   $("#pageTitle").textContent = titles[name];
 }
+
+$("#roleSwitch").href = "/";
+$("#roleSwitch").textContent = "صفحه اصلی";
+$("#sideName").textContent = initialRole === "teacher" ? "استاد محمدی" : "دانش‌آموز";
+$("#studentName").value = initialRole === "teacher" ? "استاد محمدی" : "";
+$("#teacherPassword").hidden = initialRole !== "teacher";
+$("#studentConsent").hidden = initialRole !== "student";
+document.querySelectorAll(".teacher-only").forEach((element) => {
+  element.hidden = initialRole !== "teacher";
+});
+document.querySelectorAll(".student-only").forEach((element) => {
+  element.hidden = initialRole !== "student";
+});
+$("#pageTitle").textContent = initialRole === "teacher" ? "پنل معلم" : "پنل دانش‌آموز";
+$("#loginTitle").textContent = initialRole === "teacher" ? "ورود معلم به کلاس ریاضی ۱۰۱" : "ورود دانش‌آموز به کلاس ریاضی ۱۰۱";
 
 document.querySelectorAll("[data-view]").forEach((button) => {
   button.addEventListener("click", () => switchView(button.dataset.view));
@@ -34,17 +51,6 @@ document.querySelectorAll("[data-view-link]").forEach((button) => {
 });
 
 $("#themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
-
-$("#roleSwitch").addEventListener("click", () => {
-  if (state.role === "student") stopSharing();
-  state.role = state.role === "teacher" ? "student" : "teacher";
-  $("#roleSwitch").textContent = state.role === "teacher" ? "ورود دانش‌آموز" : "ورود معلم";
-  $("#studentName").value = state.role === "teacher" ? "استاد محمدی" : "دانش‌آموز جدید";
-  $("#loginTitle").textContent = state.role === "teacher" ? "ورود به کلاس ریاضی ۱۰۱" : "ورود به آزمون ریاضی";
-  $("#teacherPassword").hidden = state.role !== "teacher";
-  $("#studentConsent").hidden = state.role !== "student";
-  $("#loginModal").classList.remove("hidden");
-});
 
 $("#joinClass").addEventListener("click", () => {
   state.name = $("#studentName").value.trim() || (state.role === "teacher" ? "استاد محمدی" : "دانش‌آموز");
@@ -119,6 +125,29 @@ socket.on("student_location", (location) => {
 socket.on("student_location_removed", (studentId) => {
   state.locations.delete(studentId);
   renderStudents();
+});
+
+const examResults = new Map();
+function renderExamResults() {
+  const rows = [...examResults.values()].sort((a, b) => b.submittedAt - a.submittedAt);
+  $("#resultsCount").textContent = `${faNumber(rows.length)} نتیجه`;
+  $("#resultsTable").innerHTML = rows.length ? rows.map((result) => `
+    <tr>
+      <td>${escapeHtml(result.studentName)}</td>
+      <td>${faNumber(result.score)} از ${faNumber(result.total)}</td>
+      <td>${formatTime(result.submittedAt)}</td>
+    </tr>`).join("") : `<tr><td colspan="3">در انتظار ثبت نتیجه آزمون</td></tr>`;
+}
+
+socket.on("exam_results", (results) => {
+  examResults.clear();
+  (results || []).forEach((result) => examResults.set(result.id, result));
+  renderExamResults();
+});
+
+socket.on("exam_result", (result) => {
+  examResults.set(result.id, result);
+  renderExamResults();
 });
 
 socket.on("exam_started", (exam) => {

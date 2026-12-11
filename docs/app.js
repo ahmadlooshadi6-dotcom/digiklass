@@ -1,63 +1,65 @@
+const socket = io();
+const examRoom = "riyazi-101";
 const questions = [
   {
-    question: "حاصل جذر دوم ۱۴۴ کدام است؟",
-    options: ["۱۰", "۱۲", "۱۴", "۱۶"],
+    question: "کدام نماد برای نشان دادن «عضو بودن» عدد ۳ در مجموعهٔ A به کار می‌رود؟",
+    options: ["۳ ⊂ A", "۳ ∈ A", "A ∈ ۳", "۳ = A"],
     answer: 1,
-    explanation: "۱۲ × ۱۲ = ۱۴۴، پس جذر دوم ۱۴۴ برابر ۱۲ است."
+    explanation: "نماد ∈ یعنی «عضو مجموعه است»؛ نماد ⊂ برای زیرمجموعه بودن مجموعه‌هاست."
   },
   {
-    question: "حاصل ۲³ × ۲² برابر کدام گزینه است؟",
-    options: ["۱۶", "۲۴", "۳۲", "۶۴"],
+    question: "اگر A = {۱، ۲، ۳} باشد، کدام عبارت درست است؟",
+    options: ["۴ ∈ A", "۲ ∈ A", "{۲} ∈ A", "A ∈ ۱"],
+    answer: 1,
+    explanation: "عدد ۲ یکی از اعضای مجموعهٔ A است؛ پس ۲ ∈ A."
+  },
+  {
+    question: "مجموعهٔ اعداد طبیعی کوچک‌تر از ۵ کدام است؟",
+    options: ["{۰، ۱، ۲، ۳، ۴، ۵}", "{۱، ۲، ۳، ۴}", "{۱، ۲، ۳، ۴، ۵}", "{۰، ۱، ۲، ۳، ۴}"],
+    answer: 1,
+    explanation: "اعداد طبیعی کوچک‌تر از ۵ عبارت‌اند از ۱، ۲، ۳ و ۴."
+  },
+  {
+    question: "اگر A = {۱، ۲} و B = {۱، ۲، ۳} باشد، کدام رابطه درست است؟",
+    options: ["A ∈ B", "B ⊂ A", "A ⊂ B", "A = B"],
     answer: 2,
-    explanation: "در ضرب توان‌های هم‌پایه، توان‌ها جمع می‌شوند: ۲³ × ۲² = ۲⁵ = ۳۲."
+    explanation: "هر دو عضو A در B نیز هستند؛ پس A زیرمجموعهٔ B است: A ⊂ B."
   },
   {
-    question: "اگر ۳x + ۵ = ۲۰ باشد، مقدار x چیست؟",
-    options: ["۳", "۴", "۵", "۶"],
-    answer: 2,
-    explanation: "با کم‌کردن ۵ از دو طرف، ۳x = ۱۵ و در نتیجه x = ۵."
-  },
-  {
-    question: "تجزیه عبارت x² − ۹ کدام است؟",
-    options: ["(x − ۳)(x + ۳)", "(x − ۹)(x + ۱)", "(x − ۳)²", "(x + ۹)(x − ۱)"],
+    question: "مجموعهٔ تهی نسبت به هر مجموعه چه رابطه‌ای دارد؟",
+    options: ["زیرمجموعهٔ هر مجموعه است", "عضو هر مجموعه است", "با هر مجموعه برابر است", "زیرمجموعهٔ هیچ مجموعه‌ای نیست"],
     answer: 0,
-    explanation: "این عبارت تفاضل دو مربع است: a² − b² = (a − b)(a + b)."
+    explanation: "مجموعهٔ تهی زیرمجموعهٔ هر مجموعه‌ای است."
   },
   {
-    question: "مساحت مثلثی با قاعده ۸ سانتی‌متر و ارتفاع ۶ سانتی‌متر چند سانتی‌متر مربع است؟",
-    options: ["۱۴", "۲۴", "۴۸", "۵۶"],
-    answer: 1,
-    explanation: "مساحت مثلث برابر نصف حاصل‌ضرب قاعده در ارتفاع است: (۸ × ۶) ÷ ۲ = ۲۴."
-  },
-  {
-    question: "مجموع زاویه‌های داخلی هر مثلث چند درجه است؟",
-    options: ["۹۰", "۱۸۰", "۲۷۰", "۳۶۰"],
-    answer: 1,
-    explanation: "مجموع زاویه‌های داخلی هر مثلث ۱۸۰ درجه است."
-  },
-  {
-    question: "در پرتاب یک تاس سالم، احتمال آمدن عدد زوج چقدر است؟",
-    options: ["۱/۶", "۱/۳", "۱/۲", "۲/۳"],
+    question: "اگر A = {۱، ۲، ۳} و B = {۳، ۴} باشد، A ∪ B کدام است؟",
+    options: ["{۳}", "{۱، ۲، ۴}", "{۱، ۲، ۳، ۴}", "{۱، ۲، ۳، ۳، ۴}"],
     answer: 2,
-    explanation: "سه نتیجه از شش نتیجه (۲، ۴، ۶) زوج‌اند؛ بنابراین احتمال ۳/۶ = ۱/۲ است."
+    explanation: "اجتماع شامل همهٔ عضوهای A یا B است و عضو مشترک را فقط یک بار می‌نویسیم."
   },
   {
-    question: "عدد اعشاری ۰٫۲۵ به صورت کسر ساده کدام است؟",
-    options: ["۱/۲", "۱/۳", "۱/۴", "۲/۵"],
+    question: "با همان مجموعه‌های A = {۱، ۲، ۳} و B = {۳، ۴}، اشتراک A و B چیست؟",
+    options: ["{۱، ۲، ۳، ۴}", "{۱، ۲}", "{۳}", "{۴}"],
     answer: 2,
-    explanation: "۰٫۲۵ = ۲۵/۱۰۰ و با ساده‌کردن برابر ۱/۴ می‌شود."
+    explanation: "اشتراک شامل عضوهایی است که در هر دو مجموعه باشند؛ تنها عضو مشترک ۳ است."
   },
   {
-    question: "شیب خطی که از دو نقطه (۰،۲) و (۳،۸) می‌گذرد چقدر است؟",
-    options: ["۱", "۲", "۳", "۶"],
+    question: "اگر A = {۲، ۴، ۶} و B = {۴، ۵} باشد، A − B کدام است؟",
+    options: ["{۴}", "{۲، ۶}", "{۲، ۴، ۵، ۶}", "{۵}"],
     answer: 1,
-    explanation: "شیب برابر تغییر y تقسیم بر تغییر x است: (۸ − ۲) ÷ (۳ − ۰) = ۲."
+    explanation: "A − B شامل عضوهای A است که در B نیستند؛ بنابراین {۲، ۶}."
   },
   {
-    question: "اگر ۲(۳x − ۱) = ۱۶ باشد، مقدار x کدام است؟",
-    options: ["۲", "۳", "۴", "۵"],
+    question: "اگر مجموعهٔ مرجع U = {۱، ۲، ۳، ۴، ۵} و A = {۲، ۴} باشد، متمم A چیست؟",
+    options: ["{۲، ۴}", "{۱، ۳، ۵}", "{۱، ۲، ۳، ۴، ۵}", "{۵}"],
     answer: 1,
-    explanation: "با تقسیم بر ۲ داریم ۳x − ۱ = ۸؛ پس ۳x = ۹ و x = ۳."
+    explanation: "متمم A شامل عضوهای مجموعهٔ مرجع است که در A نیستند: {۱، ۳، ۵}."
+  },
+  {
+    question: "یک مجموعهٔ سه‌عضوی چند زیرمجموعه دارد؟",
+    options: ["۳", "۶", "۸", "۹"],
+    answer: 2,
+    explanation: "تعداد زیرمجموعه‌های مجموعهٔ n عضوی برابر ۲ به توان n است؛ پس ۲³ = ۸."
   }
 ];
 
@@ -77,6 +79,7 @@ $("#startForm").addEventListener("submit", (event) => {
   event.preventDefault();
   state.name = $("#studentName").value.trim();
   if (!state.name) return;
+  socket.emit("join", { room: examRoom, name: state.name, role: "student" });
   $("#intro").hidden = true;
   $("#exam").hidden = false;
   $("#welcome").textContent = `موفق باشی، ${state.name}`;
@@ -177,6 +180,12 @@ function finishExam() {
   state.finished = true;
   window.clearInterval(state.timer);
   const score = state.answers.reduce((sum, answer, index) => sum + (answer === questions[index].answer ? 1 : 0), 0);
+  socket.emit("exam_submit", {
+    name: state.name,
+    chapter: "grade9-chapter1",
+    score,
+    total: questions.length
+  });
   $("#exam").hidden = true;
   $("#result").hidden = false;
   $("#resultTitle").textContent = `${state.name}، آزمونت تمام شد`;

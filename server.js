@@ -12,15 +12,20 @@ const dataPath = path.join(__dirname, "classroom-data.json");
 const data = loadData();
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
-app.use("/exam", express.static(path.join(__dirname, "docs")));
 
 function loadData() {
   try {
-    return JSON.parse(fs.readFileSync(dataPath, "utf8"));
+    const saved = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+    return {
+      students: saved.students || [],
+      attendance: saved.attendance || [],
+      violations: saved.violations || [],
+      chat: saved.chat || [],
+      examResults: saved.examResults || []
+    };
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return { students: [], attendance: [], violations: [], chat: [] };
+    return { students: [], attendance: [], violations: [], chat: [], examResults: [] };
   }
 }
 
@@ -39,6 +44,14 @@ function addAttendance(studentId, name, room, status) {
   });
   saveData();
 }
+
+app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "home.html")));
+app.get("/teacher", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get("/student", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get("/exam", (_req, res) => res.redirect("/exam/grade9/chapter1"));
+app.get("/exam/grade9/chapter1", (_req, res) => res.sendFile(path.join(__dirname, "docs", "index.html")));
+app.use(express.static(path.join(__dirname, "public")));
+app.use("/exam", express.static(path.join(__dirname, "docs")));
 
 const rooms = new Map();
 
@@ -104,6 +117,7 @@ io.on("connection", (socket) => {
     if (role === "teacher") {
       socket.join(`${room}:teachers`);
       socket.emit("student_locations", [...roomState.locations.values()]);
+      socket.emit("exam_results", data.examResults.filter((result) => result.room === room));
     }
     if (role === "student") {
       const student = {
@@ -181,6 +195,31 @@ io.on("connection", (socket) => {
     };
     roomState.locations.set(socket.id, location);
     io.to(`${room}:teachers`).emit("student_location", location);
+  });
+
+  socket.on("exam_submit", (payload = {}) => {
+    const room = socket.data.room;
+    if (socket.data.role !== "student" || !room) return;
+    const { name, chapter, score, total } = payload;
+    if (
+      typeof name !== "string" || !name.trim() ||
+      chapter !== "grade9-chapter1" ||
+      !Number.isInteger(score) || score < 0 ||
+      !Number.isInteger(total) || total < 1 || score > total
+    ) return;
+
+    const result = {
+      id: `${socket.id}-${Date.now()}`,
+      room,
+      studentName: name.trim().slice(0, 60),
+      chapter,
+      score,
+      total,
+      submittedAt: Date.now()
+    };
+    data.examResults.push(result);
+    saveData();
+    io.to(`${room}:teachers`).emit("exam_result", result);
   });
 
   socket.on("stop_location_sharing", () => {
