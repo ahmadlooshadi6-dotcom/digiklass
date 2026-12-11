@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4238a8" />
+    <meta name="description" content="آزمون آنلاین ریاضی پایه نهم؛ سامانه آموزشی سامان شهید اژدری." />
+    <title>آزمون پایه نهم | سامان شهید اژدری</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="صفحه اصلی">
+        <span class="brand-mark">۹</span>
+        <span><strong>سامان شهید اژدری</strong><small>سامانه آزمون آنلاین</small></span>
+      </a>
+      <span class="secure-label"><i></i> آزمون پایه نهم</span>
+    </header>
+
+    <main>
+      <section class="intro card" id="intro">
+        <div class="hero-icon">✦</div>
+        <p class="eyebrow">آزمون آزمایشی · پایه نهم</p>
+        <h1>ریاضی نهم</h1>
+        <p class="intro-copy">آمادگی خودت را با ۱۰ پرسش چهارگزینه‌ای بسنج. زمان آزمون ۲۰ دقیقه است و نتیجه پس از ثبت پاسخ‌ها نمایش داده می‌شود.</p>
+        <div class="exam-facts">
+          <div><strong>۱۰</strong><span>پرسش</span></div>
+          <div><strong>۲۰</strong><span>دقیقه</span></div>
+          <div><strong>۴</strong><span>گزینه برای هر پرسش</span></div>
+        </div>
+        <form id="startForm" class="start-form">
+          <label for="studentName">نام دانش‌آموز</label>
+          <input id="studentName" name="studentName" maxlength="60" placeholder="نام خود را وارد کنید" required autocomplete="name" />
+          <button class="primary-btn" type="submit">شروع آزمون <span aria-hidden="true">←</span></button>
+        </form>
+        <p class="privacy-note">این نسخه برای تمرین عمومی است؛ پاسخ‌ها فقط در همین مرورگر بررسی می‌شوند و برای معلم ارسال نمی‌شوند.</p>
+      </section>
+
+      <section class="exam card" id="exam" hidden>
+        <div class="exam-top">
+          <div><p class="eyebrow">آزمون ریاضی · پایه نهم</p><h1 id="welcome"></h1></div>
+          <div class="timer" id="timer" aria-live="polite"><span>زمان باقی‌مانده</span><strong>۲۰:۰۰</strong></div>
+        </div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+        <div class="exam-layout">
+          <aside class="question-nav">
+            <strong>پرسش‌ها</strong>
+            <div class="question-dots" id="questionDots"></div>
+            <p><i class="legend answered"></i> پاسخ‌داده‌شده</p>
+            <p><i class="legend"></i> بی‌پاسخ</p>
+          </aside>
+          <div class="question-area">
+            <div class="question-meta"><span id="questionNumber"></span><span id="answeredCount"></span></div>
+            <h2 id="questionText"></h2>
+            <div class="options" id="options"></div>
+            <div class="question-actions">
+              <button class="secondary-btn" id="previousBtn" type="button">قبلی</button>
+              <button class="primary-btn" id="nextBtn" type="button">بعدی <span aria-hidden="true">←</span></button>
+              <button class="submit-btn" id="submitBtn" type="button">ثبت و پایان آزمون</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="result card" id="result" hidden>
+        <div class="result-icon" id="resultIcon">✓</div>
+        <p class="eyebrow">آزمون به پایان رسید</p>
+        <h1 id="resultTitle"></h1>
+        <p id="resultMessage"></p>
+        <div class="score-box"><strong id="score"></strong><span>پاسخ درست از ۱۰ پرسش</span></div>
+        <div class="review-heading"><h2>بررسی پاسخ‌ها</h2><button class="secondary-btn" id="printBtn" type="button">چاپ نتیجه</button></div>
+        <div id="review"></div>
+        <button class="primary-btn restart-btn" id="restartBtn" type="button">شروع دوباره</button>
+      </section>
+    </main>
+    <footer>سامانه آزمون سامان شهید اژدری <span>·</span> نسخه تمرینی پایه نهم</footer>
+    <script src="./app.js"></script>
+  </body>
+</html>
