@@ -13,6 +13,7 @@ const data = loadData();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/exam", express.static(path.join(__dirname, "docs")));
 
 function loadData() {
   try {
